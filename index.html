@@ -116,6 +116,7 @@
   #challenge{color:var(--gold);font-size:15px}
   #matcher .big{width:140px;height:140px;object-fit:contain;background:#111;border:2px solid #fff;border-radius:8px;display:block;margin:8px auto}
   #matcher .done-list{font-size:12px;color:var(--dim);margin-top:6px}
+  img[data-ik]:not([src]){display:none}
   .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--green);border:2px solid #fff;border-radius:10px;padding:8px 14px;z-index:60;display:none}
 </style>
 </head>
@@ -213,9 +214,9 @@
   <div class="row"><button class="btn green" id="listsBtn" style="flex:1">Save lists</button></div>
   <div class="hdr title">Image matcher</div>
   <div class="panel">
-    <div class="dim">Name downloaded images one by one. Each one gets saved into your tracker folder as <b>images/towers/Name.png</b> or <b>images/maps/Name.png</b>. Chrome or Edge only.</div>
+    <div class="dim">Name downloaded images one by one. Pick any folder on your laptop (like Documents/TDS Tracker). Each image gets saved there as <b>images/towers/Name.png</b> or <b>images/maps/Name.png</b>. Chrome or Edge only.</div>
     <div class="row">
-      <button class="btn gold" id="dirBtn">1. Pick tracker folder</button>
+      <button class="btn gold" id="dirBtn">1. Pick image folder</button>
       <button class="btn cyan" id="pickImgs">2. Choose images</button>
       <input type="file" id="imgFiles" accept="image/*" multiple hidden>
     </div>
@@ -271,7 +272,7 @@ let ui = { cat: 'All', st: 'all', mode: '' };
 function fixMaps() { S.maps = S.maps.map(m => typeof m === 'string' ? { name: m, cat: '' } : m); }
 
 // ---------- storage ----------
-let fileHandle = null;
+let fileHandle = null, dirHandle = null;
 function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) S = Object.assign(S, d); } catch (e) {} fixMaps(); }
 async function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -299,12 +300,18 @@ $('openBtn').onclick = async () => {
 };
 async function reconnect() {
   if (!fsOK) return;
-  const h = await idbGet('handle').catch(() => null); if (!h) return;
-  if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') { fileHandle = h; status('Autosaving to ' + h.name); return; }
-  status('Click anywhere to reconnect your save file');
+  const h = await idbGet('handle').catch(() => null);
+  dirHandle = await idbGet('dir').catch(() => null);
+  const need = [];
+  if (h) { if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') { fileHandle = h; status('Autosaving to ' + h.name); } else need.push('file'); }
+  if (dirHandle && await dirHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') need.push('dir');
+  if (dirHandle && !need.includes('dir')) { $('dirMsg').textContent = 'Folder: ' + dirHandle.name; hydrate(); }
+  if (!need.length) return;
+  status('Click anywhere to reconnect your save file and images');
   document.addEventListener('click', async () => {
-    if (await h.requestPermission({ mode: 'readwrite' }) === 'granted') { fileHandle = h; status('Autosaving to ' + h.name); await save(); }
-    else status('Saved in browser only');
+    if (need.includes('file')) { if (await h.requestPermission({ mode: 'readwrite' }) === 'granted') { fileHandle = h; await save(); } }
+    if (need.includes('dir')) { try { if (await dirHandle.requestPermission({ mode: 'readwrite' }) === 'granted') { $('dirMsg').textContent = 'Folder: ' + dirHandle.name; urlCache.clear(); document.querySelectorAll('img[data-ik]').forEach(i => i.removeAttribute('src')); hydrate(); } } catch (e) {} }
+    status(fileHandle ? 'Autosaving to ' + fileHandle.name : 'Saved in browser only');
   }, { capture: true, once: true });
 }
 $('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'tds-backup-' + today() + '.json'; a.click(); };
@@ -319,7 +326,28 @@ const latestUpdate = () => updateFor('9999-12-31');
 const isOld = r => { const lu = latestUpdate(); return r.update && lu && r.update !== lu; };
 function stOf(map, mode) { const rs = S.runs.filter(r => r.map === map && r.mode === mode); return rs.some(r => r.solo) ? 'solo' : rs.length ? 'team' : ''; }
 const imgPath = (kind, name) => `images/${kind}/${encodeURIComponent(name)}.png`;
-const img = (kind, name) => `<img src="${imgPath(kind, name)}" alt="" onerror="this.remove()">`;
+const img = (kind, name) => `<img data-ik="${kind}" data-in="${esc(name)}" alt="" onerror="this.remove()">`;
+// images come from your linked laptop folder (never uploaded); falls back to images/ next to the page
+const urlCache = new Map();
+let hydrating = false;
+async function hydrate() {
+  if (hydrating) return; hydrating = true;
+  try {
+    let ok = false;
+    if (dirHandle) { try { ok = await dirHandle.queryPermission({ mode: 'read' }) === 'granted'; } catch (e) {} }
+    for (const el of document.querySelectorAll('img[data-ik]:not([src])')) {
+      const k = el.dataset.ik + '/' + el.dataset.in;
+      if (!urlCache.has(k) && ok) {
+        try {
+          const f = await (await (await (await dirHandle.getDirectoryHandle('images')).getDirectoryHandle(el.dataset.ik)).getFileHandle(el.dataset.in + '.png')).getFile();
+          urlCache.set(k, URL.createObjectURL(f));
+        } catch (e) { urlCache.set(k, imgPath(el.dataset.ik, el.dataset.in)); }
+      }
+      el.src = urlCache.get(k) || imgPath(el.dataset.ik, el.dataset.in);
+    }
+  } finally { hydrating = false; }
+}
+new MutationObserver(() => { clearTimeout(hydrate._t); hydrate._t = setTimeout(hydrate, 30); }).observe(document.body, { childList: true, subtree: true });
 const initials = n => esc(n.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase());
 function hotbar(towers) {
   return `<div class="hotbar">${[0,1,2,3,4].map(i => { const t = (towers || [])[i]; return t
@@ -507,7 +535,7 @@ $('upList').onclick = async e => {
 };
 
 // ---------- image matcher ----------
-let dirHandle = null, queue = [], qi = 0, kind = 'towers', named = [];
+let queue = [], qi = 0, kind = 'towers', named = [];
 $('kindPills').onclick = e => { const k = e.target.dataset.k; if (!k) return; kind = k;
   document.querySelectorAll('#kindPills .pill').forEach(p => p.classList.toggle('on', p.dataset.k === k)); showMatch(); };
 async function ensureDir() {
@@ -518,10 +546,10 @@ async function ensureDir() {
 }
 $('dirBtn').onclick = async () => {
   if (!('showDirectoryPicker' in window)) return alert('Use Chrome or Edge for this.');
-  try { dirHandle = await showDirectoryPicker({ mode: 'readwrite' }); await idbSet('dir', dirHandle);
-    $('dirMsg').textContent = 'Folder: ' + dirHandle.name + ' (pick the folder that has index.html in it)'; } catch (e) {}
+  try { dirHandle = await showDirectoryPicker({ mode: 'readwrite' }); await idbSet('dir', dirHandle); urlCache.clear(); hydrate();
+    $('dirMsg').textContent = 'Folder: ' + dirHandle.name; } catch (e) {}
 };
-$('pickImgs').onclick = async () => { if (!await ensureDir()) return alert('Pick your tracker folder first (step 1).'); $('imgFiles').click(); };
+$('pickImgs').onclick = async () => { if (!await ensureDir()) return alert('Pick your image folder first (step 1).'); $('imgFiles').click(); };
 $('imgFiles').onchange = e => { queue = [...e.target.files]; qi = 0; named = []; e.target.value = ''; showMatch(); };
 function listFor(k) { return k === 'towers' ? S.towers : S.maps.map(m => m.name); }
 function showMatch() {
@@ -560,6 +588,7 @@ async function saveMatch() {
     if (kind === 'towers' && !S.towers.includes(name)) S.towers.push(name);
     if (kind === 'maps' && !S.maps.some(m => m.name === name)) S.maps.push({ name, cat: '' });
     await save();
+    urlCache.delete(kind + '/' + name);
     named.push(name); qi++; renderSettings(); showMatch();
   } catch (e) { alert("Couldn't save. Re-pick the folder (step 1) and try again."); }
 }
