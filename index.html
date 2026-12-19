@@ -54,9 +54,52 @@
   .pill{background:#4a4d55;border:0;border-radius:6px;color:#e8e8e8;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
   .pill.on{background:var(--blue);color:#fff}
 
+  /* split layout: grid + preview panel (side by side when wide, popup when narrow) */
+  .split{display:block}
+  .side{display:none}
+  .side .panel{position:relative}
+  .side .ph-msg{color:var(--dim);text-align:center;padding:60px 10px}
+  @media(min-width:760px){
+    main{max-width:1100px}
+    .split{display:grid;grid-template-columns:1fr 330px;gap:12px;align-items:start}
+    .side{display:block;position:sticky;top:112px}
+    .side .close{display:none}
+  }
+  @media(max-width:759px){
+    .side.on{display:flex;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);overflow:auto;padding:22px 10px;align-items:flex-start;justify-content:center}
+    .side.on .panel{width:100%;max-width:440px;background:#17181d}
+    .side .close{position:absolute;top:-14px;right:-8px}
+  }
+  .found{font-size:20px;margin-left:auto}
+  .tip{display:none;position:absolute;left:50%;top:38%;transform:translateX(-50%);background:rgba(20,20,24,.9);border:2px solid #fff;border-radius:8px;padding:2px 8px;font-size:12px;white-space:nowrap;z-index:3;pointer-events:none}
+  .tile:hover .tip{display:block}
+  .lock{position:absolute;right:4px;bottom:3px;width:20px;height:20px}
+  .tile.never img,.tile.never .ph{filter:brightness(.55)}
+  .tile.sel{border-color:#ffe066;box-shadow:0 0 0 2px #ffe066}
+
+  /* tower tiles like the Towers menu */
+  .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .ttile{position:relative;aspect-ratio:.82;background:linear-gradient(#444851,#1d1f24);border:2px solid #9ca0aa;border-radius:3px;cursor:pointer}
+  .ttile::before{content:"";position:absolute;top:0;left:0;border-top:15px solid #fff;border-right:15px solid transparent;z-index:2}
+  .ttile:hover{border-color:#fff}
+  .ttile.sel{border-color:#ffe066;box-shadow:0 0 0 2px #ffe066}
+  .ttile img{position:absolute;inset:4px 4px 18px;width:calc(100% - 8px);height:calc(100% - 22px);object-fit:contain}
+  .ttile .ini{position:absolute;inset:0 0 16px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#5c606b}
+  .ttile .lbl{position:absolute;left:0;right:0;bottom:2px;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;text-shadow:0 1px 0 #000,0 0 2px #000}
+  .ttile .chk{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:3px;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;border:1px solid #fff;z-index:3}
+  .grp{color:#fff}.grp.g1{color:#5be36b}.grp.g2{color:#4fb7ff}.grp.g3{color:#ff9b3d}.grp.g4{color:#ffd23f}.grp.g5{color:#c48bff}.grp.g6{color:#ff5a63}
+  .tbig{font-size:30px;line-height:1.05}
+  .tsub{font-size:18px;margin-bottom:6px}
+  .thero{height:190px;display:flex;align-items:center;justify-content:center;position:relative}
+  .thero img{max-width:100%;max-height:100%;object-fit:contain}
+  .thero .ini{font-size:54px;color:#4a4e58}
+  .srow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:17px}
+  .srow svg{width:28px;height:28px;flex:0 0 auto}
+  .srow .dim{font-size:12px}
+
   /* tiles */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
-  .tile{position:relative;aspect-ratio:1;background:linear-gradient(var(--tile),var(--tile2));border:2px solid #6c707b;border-radius:6px;overflow:hidden;cursor:pointer}
+  .tile{position:relative;aspect-ratio:1;background:linear-gradient(var(--tile),var(--tile2));border:2px solid #d8dae0;border-radius:7px;overflow:hidden;cursor:pointer}
   .tile:hover{border-color:#fff}
   .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .tile .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px}
@@ -66,7 +109,7 @@
   .tile.full{border-color:var(--green)}
   .tile.full::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:4px;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
   .tile.full .done{display:none}
-  .cat-Easy{background:var(--green)}.cat-Normal{background:#e3b51c;color:#222}.cat-Hard{background:#f0771f}.cat-Insane{background:var(--red)}.cat-Other{background:#777}
+  .cat-Easy,.cat-VeryEasy{background:var(--green)}.cat-Normal{background:#e3b51c;color:#222}.cat-Hard{background:#f0771f}.cat-Insane{background:var(--red)}.cat-Other{background:#777}
 
   /* detail overlay */
   #detail{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
@@ -124,6 +167,7 @@
 <header>
   <div class="bar" id="tabs">
     <button data-t="progress" class="on"><span class="ico" data-ico="map"></span>Maps</button>
+    <button data-t="towers"><span class="ico" data-ico="tower"></span>Towers</button>
     <button data-t="log"><span class="ico" data-ico="plus"></span>Log run</button>
     <button data-t="fast"><span class="ico" data-ico="clock"></span>Fastest</button>
     <button data-t="loadouts"><span class="ico" data-ico="cards"></span>Loadouts</button>
@@ -134,21 +178,41 @@
 
 <main>
 <section id="progress" class="on">
-  <div class="row">
-    <div class="search"><span data-ico="search"></span><input id="search" placeholder="[ Search ]"></div>
-    <button class="btn gold" id="randBtn"><span data-ico="dice"></span>Random</button>
+  <div class="split">
+    <div>
+      <div class="row">
+        <div class="search"><span data-ico="search"></span><input id="search" placeholder="[ Search ]"></div>
+        <button class="btn gold" id="randBtn"><span data-ico="dice"></span>Random</button>
+      </div>
+      <div id="challenge"></div>
+      <div class="pills" id="catPills"></div>
+      <div class="row" style="margin:4px 0 8px">
+        <div class="pills" id="statusPills" style="margin:0">
+          <button class="pill on" data-s="all">All</button>
+          <button class="pill" data-s="todo">Not finished</button>
+          <button class="pill" data-s="full">Finished</button>
+        </div>
+        <span class="found title" id="mapCount"></span>
+      </div>
+      <div class="grid" id="mapGrid"></div>
+      <div class="hdr title">Never done</div>
+      <div class="panel" id="never"></div>
+    </div>
+    <div class="side" id="mapSide"><div class="panel"><div class="ph-msg">select a map to preview</div></div></div>
   </div>
-  <div id="challenge"></div>
-  <div class="pills" id="catPills"></div>
-  <div class="pills" id="statusPills">
-    <button class="pill on" data-s="all">All</button>
-    <button class="pill" data-s="todo">Not finished</button>
-    <button class="pill" data-s="full">Finished</button>
+</section>
+
+<section id="towers">
+  <div class="split">
+    <div>
+      <div class="row">
+        <div class="search"><span data-ico="search"></span><input id="tSearch" placeholder="[ Search ]"></div>
+        <button class="btn gold" id="toLoadouts"><span data-ico="cards"></span>Loadouts</button>
+      </div>
+      <div id="towerGroups"></div>
+    </div>
+    <div class="side" id="towerSide"><div class="panel"><div class="ph-msg">select a tower to preview</div></div></div>
   </div>
-  <div class="hdr title" id="mapCount">Maps</div>
-  <div class="grid" id="mapGrid"></div>
-  <div class="hdr title">Never done</div>
-  <div class="panel" id="never"></div>
 </section>
 
 <section id="log">
@@ -205,11 +269,12 @@
     <div id="upList"></div>
   </div>
   <div class="hdr title">Maps</div>
-  <div class="dim">One per line. Add a category after a | like <b>Crossroads | Easy</b> (Easy, Normal, Hard, Insane).</div>
+  <div class="dim">One per line. Add a category after a | like <b>Crossroads | Easy</b> (Very Easy, Easy, Normal, Hard, Insane).</div>
   <textarea id="tMaps"></textarea>
   <div class="hdr title">Game modes</div>
   <textarea id="tModes"></textarea>
   <div class="hdr title">Towers</div>
+  <div class="dim">One per line. Optional group and type: <b>Pyromancer | Intermediate | Offense</b></div>
   <textarea id="tTowers"></textarea>
   <div class="row"><button class="btn green" id="listsBtn" style="flex:1">Save lists</button></div>
   <div class="hdr title">Image matcher</div>
@@ -230,7 +295,6 @@
 </section>
 </main>
 
-<div id="detail"><div class="panel" id="detailBody"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -247,7 +311,15 @@ const BIG = { // tab icons, colored
   plus:'<svg viewBox="0 0 30 24"><rect x="5" y="1.5" width="20" height="21" rx="5" fill="#f7b21b" stroke="#5a3a00" stroke-width="1.5"/><path d="M15 6.5v11M9.5 12h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
   clock:'<svg viewBox="0 0 30 24"><circle cx="15" cy="13.5" r="9" fill="#2fa3e6" stroke="#0b2a40" stroke-width="1.5"/><rect x="12.5" y="1" width="5" height="3" rx="1" fill="#0b2a40"/><path d="M15 13.5V8.5M15 13.5l3.5 2.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
   cards:'<svg viewBox="0 0 30 24"><rect x="4" y="5" width="12" height="16" rx="2" fill="#9b6bff" stroke="#221" stroke-width="1.5" transform="rotate(-10 10 13)"/><rect x="14" y="3" width="12" height="16" rx="2" fill="#f7b21b" stroke="#221" stroke-width="1.5" transform="rotate(8 20 11)"/></svg>',
+  tower:'<svg viewBox="0 0 30 24"><rect x="9" y="8" width="12" height="14" rx="1.5" fill="#d9c27a" stroke="#332" stroke-width="1.5"/><path d="M8 8V3h3v2h2.5V3h3v2H19V3h3v5z" fill="#c4ab5c" stroke="#332" stroke-width="1.5"/><rect x="13" y="14" width="4" height="8" fill="#5b4422"/></svg>',
   gear:'<svg viewBox="0 0 30 24"><g transform="translate(15 12)"><path d="M-2-10h4l1 3 3-1 3 3-1 3 3 1v4l-3 1 1 3-3 3-3-1-1 3h-4l-1-3-3 1-3-3 1-3-3-1v-4l3-1-1-3 3-3 3 1z" fill="#9aa1ad" stroke="#222" stroke-width="1.3"/><circle r="3.4" fill="#2b2e36" stroke="#222"/></g></svg>',
+};
+const SICON = { // tower panel stat icons
+  runs:'<svg viewBox="0 0 28 28"><rect x="3" y="7" width="22" height="14" rx="2" fill="#4fbf5a" stroke="#123" stroke-width="1.5" transform="rotate(-12 14 14)"/><circle cx="14" cy="14" r="3.5" fill="#2e8b3a" stroke="#123" transform="rotate(-12 14 14)"/></svg>',
+  time:'<svg viewBox="0 0 28 28"><path d="M8 3h12M8 25h12M9 3c0 6 10 7 10 11S9 19 9 25M19 3c0 6-10 7-10 11s10 5 10 11" fill="#bfe3ff" stroke="#1d5fa0" stroke-width="2" stroke-linejoin="round"/><path d="M11 22h6l-3-4z" fill="#2fa3e6"/></svg>',
+  solo:'<svg viewBox="0 0 28 28"><path d="M8 4h12v5a6 6 0 0 1-12 0z" fill="#ffd23f" stroke="#6a4b00" stroke-width="1.6"/><path d="M8 6H4c0 4 2 6 5 6M20 6h4c0 4-2 6-5 6" fill="none" stroke="#6a4b00" stroke-width="1.6"/><rect x="12" y="15" width="4" height="5" fill="#e0a400"/><rect x="8" y="20" width="12" height="4" rx="1" fill="#ffd23f" stroke="#6a4b00" stroke-width="1.6"/></svg>',
+  cards:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="#2fa3e6" stroke="#0b2a40" stroke-width="1.6"/><circle cx="14" cy="14" r="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="1.8" fill="#fff"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2" fill="#f7b21b" stroke="#5a3a00" stroke-width="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#5a3a00" stroke-width="2.4"/></svg>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 // mode badge icon: shield with a number of pips by index
@@ -264,7 +336,8 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const today = () => new Date().toLocaleDateString('en-CA');
 const MODE_COLORS = {Easy:'#3fc451',Casual:'#2fa3e6',Intermediate:'#e3b51c',Molten:'#f0771f',Fallen:'#8e5bd9',Hardcore:'#e8414b'};
 const modeColor = m => MODE_COLORS[m] || '#7b808c';
-const CATS = ['Easy','Normal','Hard','Insane'];
+const CATS = ['Very Easy','Easy','Normal','Hard','Insane'];
+const catCls = c => 'cat-' + (CATS.includes(c) ? c.replace(/\s/g,'') : 'Other');
 
 let S = { maps: [], towers: [], modes: ['Easy','Casual','Intermediate','Molten','Fallen','Hardcore'], loadouts: [], updates: [], runs: [] };
 let ui = { cat: 'All', st: 'all', mode: '' };
@@ -377,16 +450,17 @@ function renderProgress() {
     if (ui.st === 'todo' && done >= S.modes.length) return false;
     return true;
   });
-  $('mapCount').textContent = `Maps (${list.length} / ${S.maps.length})`;
+  $('mapCount').textContent = `${list.length} / ${S.maps.length} found`;
   $('mapGrid').innerHTML = !S.maps.length
     ? '<div class="dim" style="grid-column:1/-1">No maps yet. Add them in Settings.</div>'
     : list.map(m => {
         const done = S.modes.filter(md => stOf(m.name, md)).length, full = S.modes.length && done === S.modes.length;
-        return `<div class="tile ${full ? 'full' : ''}" data-map="${esc(m.name)}">
-          <div class="ph" style="font-size:26px;color:#4a4e58">${initials(m.name)}</div>${img('maps', m.name)}
-          ${m.cat ? `<span class="tag cat-${CATS.includes(m.cat) ? m.cat : 'Other'}">${esc(m.cat)}</span>` : ''}
-          <span class="done">${done}/${S.modes.length}</span>
-          <div class="lbl">${esc(m.name)}</div></div>`;
+        const never = !S.runs.some(r => r.map === m.name);
+        return `<div class="tile ${full ? 'full' : ''} ${never ? 'never' : ''} ${ui.selMap === m.name ? 'sel' : ''}" data-map="${esc(m.name)}" title="${esc(m.name)}">
+          <div class="ph">${esc(m.name)}</div>${img('maps', m.name)}
+          ${m.cat ? `<span class="tag ${catCls(m.cat)}">${esc(m.cat)}</span>` : ''}
+          ${never ? `<span class="lock">${SICON.lock}</span>` : `<span class="done">${done}/${S.modes.length}</span>`}
+          <span class="tip">${esc(m.name)}</span></div>`;
       }).join('') || '<div class="dim" style="grid-column:1/-1">No match.</div>';
 
   const out = [];
@@ -408,31 +482,78 @@ $('randBtn').onclick = () => {
   $('challenge').innerHTML = `Challenge: <b>${esc(m)}</b> on <b style="color:${modeColor(md)}">${esc(md)}</b>`;
 };
 
-// ---------- map detail ----------
+// ---------- map detail (side panel) ----------
+function closeDetail() { document.querySelectorAll('.side').forEach(e => e.classList.remove('on')); }
+function openSide(id, html) { const el = $(id); el.innerHTML = `<div class="panel"><button class="btn redx close">${ic('x')}</button>${html}</div>`; el.classList.add('on'); el.querySelector('.close').onclick = closeDetail; }
+document.querySelectorAll('.side').forEach(el => el.addEventListener('click', e => { if (e.target === el) closeDetail(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
 function openDetail(name) {
+  ui.selMap = name;
+  const m = S.maps.find(x => x.name === name) || { cat: '' };
   const runs = S.runs.filter(r => r.map === name), timed = runs.filter(r => r.time != null);
   const best = timed.length ? Math.min(...timed.map(r => r.time)) : null;
-  const done = S.modes.filter(md => stOf(name, md)).length;
-  $('detailBody').innerHTML = `
-    <button class="btn redx close" id="closeD">${ic('x')}</button>
-    <div class="hero">${img('maps', name)}<div class="title">${esc(name)}</div></div>
+  const borderC = { 'Very Easy':'var(--green)', Easy:'var(--green)', Normal:'#e3b51c', Hard:'#f0771f', Insane:'var(--red)' }[m.cat] || 'var(--red)';
+  openSide('mapSide', `
+    <div class="hero" style="border-color:${borderC};box-shadow:0 0 18px ${borderC} inset">${img('maps', name)}<div class="title">${esc(name)}</div></div>
     <div class="stats">
-      <div class="stat">Runs: ${runs.length}</div><div class="stat">Solo runs: ${runs.filter(r => r.solo).length}</div>
-      <div class="stat">Modes: ${done}/${S.modes.length}</div><div class="stat">Best Time: ${fmtTime(best)}</div>
+      <div class="stat">Runs: ${runs.length}</div><div class="stat">Solo: ${runs.filter(r => r.solo).length}</div>
+      <div class="stat">Modes: ${S.modes.filter(md => stOf(name, md)).length}/${S.modes.length}</div><div class="stat">Best Time: ${fmtTime(best)}</div>
     </div>
-    ${S.modes.map(md => { const st = stOf(name, md); const c = modeColor(md);
+    ${S.modes.map(md => { const st = stOf(name, md), c = modeColor(md), pct = st === 'solo' ? 100 : st === 'team' ? 50 : 0;
+      const n = runs.filter(r => r.mode === md).length;
       return `<div class="mrow"><div class="mico" style="border-color:${c}">${modeIcon(md, c)}</div>
-        <div class="mbar"><div class="t">${esc(md)}</div><div class="track">
-          <div class="fill" style="width:${st === 'solo' ? 100 : st === 'team' ? 50 : 0}%;background:${st === 'solo' ? 'var(--green)' : 'var(--blue)'}"></div>
-          <span>${st === 'solo' ? 'Solo' : st === 'team' ? 'Team only' : 'Never'}</span></div></div></div>`; }).join('')}
-    <div class="row"><button class="btn gold" id="logHere" style="flex:1">Log a run on this map</button></div>`;
-  $('detail').classList.add('on');
-  $('closeD').onclick = closeDetail;
+        <div class="mbar"><div class="t">${esc(md)} (${n} run${n === 1 ? '' : 's'})</div><div class="track">
+          <div class="fill" style="width:${pct}%;background:${st === 'solo' ? 'var(--green)' : 'var(--blue)'}"></div>
+          <span>${st === 'solo' ? 'Solo' : st === 'team' ? 'Team only' : '0%'}</span></div></div></div>`; }).join('')}
+    <div class="row"><button class="btn gold" id="logHere" style="flex:1">Log a run on this map</button></div>`);
   $('logHere').onclick = () => { closeDetail(); $('lMap').value = name; goTab('log'); };
+  renderProgress();
 }
-function closeDetail() { $('detail').classList.remove('on'); }
-$('detail').onclick = e => { if (e.target.id === 'detail') closeDetail(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+// ---------- towers page ----------
+function towerInfo(n) { return (S.towerInfo || {})[n] || {}; }
+function renderTowers() {
+  const q = $('tSearch').value.toLowerCase();
+  const groups = [];
+  S.towers.forEach(t => { const g = towerInfo(t).group || 'Other'; if (!groups.includes(g)) groups.push(g); });
+  if (groups.includes('Other')) groups.push(groups.splice(groups.indexOf('Other'), 1)[0]);
+  const inLo = new Set(S.loadouts.flatMap(l => l.towers));
+  $('towerGroups').innerHTML = !S.towers.length ? '<div class="dim">No towers yet. Add them in Settings, or name images in the Image matcher.</div>'
+    : groups.map((g, gi) => {
+        const ts = S.towers.filter(t => (towerInfo(t).group || 'Other') === g && t.toLowerCase().includes(q));
+        if (!ts.length) return '';
+        return `<div class="hdr title grp g${gi % 6 + 1}">${esc(g)}</div><div class="tgrid">${ts.map(t => `
+          <div class="ttile ${ui.selTower === t ? 'sel' : ''}" data-t="${esc(t)}">
+            <span class="ini">${initials(t)}</span>${img('towers', t)}<span class="lbl">${esc(t)}</span>
+            ${inLo.has(t) ? '<span class="chk" title="In a saved loadout"></span>' : ''}</div>`).join('')}</div>`;
+      }).join('') || '<div class="dim">No match.</div>';
+}
+$('tSearch').oninput = renderTowers;
+$('toLoadouts').onclick = () => goTab('loadouts');
+$('towerGroups').onclick = e => { const t = e.target.closest('.ttile'); if (t) openTower(t.dataset.t); };
+function openTower(name) {
+  ui.selTower = name;
+  const info = towerInfo(name);
+  const runs = S.runs.filter(r => (r.towers || []).includes(name)), timed = runs.filter(r => r.time != null);
+  const best = timed.length ? timed.reduce((a, b) => a.time <= b.time ? a : b) : null;
+  const los = S.loadouts.filter(l => l.towers.includes(name));
+  openSide('towerSide', `
+    <div class="title tbig">${esc(name)}</div>
+    <div class="title tsub" style="color:#ddd">${esc(info.type || info.group || '')}</div>
+    <div class="thero"><span class="ini">${initials(name)}</span>${img('towers', name)}</div>
+    <div class="srow">${SICON.runs}<span>${runs.length} <span class="dim">runs used in</span></span></div>
+    <div class="srow">${SICON.solo}<span>${runs.filter(r => r.solo).length} <span class="dim">solo wins</span></span></div>
+    <div class="srow">${SICON.time}<span>${best ? fmtTime(best.time) + ` <span class="dim">best (${esc(best.map)}, ${esc(best.mode)})</span>` : '— <span class="dim">no timed runs</span>'}</span></div>
+    <div class="srow">${SICON.cards}<span>${los.length} <span class="dim">${los.length ? 'loadouts: ' + los.map(l => esc(l.name)).join(', ') : 'loadouts'}</span></span></div>
+    <div class="row"><button class="btn cyan" id="addToLo" style="flex:1">Add to new loadout</button></div>`);
+  $('addToLo').onclick = () => {
+    closeDetail(); goTab('loadouts');
+    const slots = [...document.querySelectorAll('.tslot')];
+    if (!slots.some(i => i.value === name)) { const empty = slots.find(i => !i.value); if (empty) empty.value = name; else alert('All 5 slots are full.'); }
+  };
+  renderTowers();
+}
 
 // ---------- log ----------
 function renderLog() {
@@ -509,7 +630,7 @@ $('loList').onclick = async e => {
 function renderSettings() {
   $('tMaps').value = S.maps.map(m => m.cat ? `${m.name} | ${m.cat}` : m.name).join('\n');
   $('tModes').value = S.modes.join('\n');
-  $('tTowers').value = S.towers.join('\n');
+  $('tTowers').value = S.towers.map(t => { const i = towerInfo(t); return [t, i.group, i.type].filter(Boolean).length > 1 ? [t, i.group || '', i.type || ''].join(' | ').replace(/( \| )+$/, '') : t; }).join('\n');
   $('upList').innerHTML = S.updates.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(u => `
     <div class="card">${esc(u.name)} <span class="dim">${esc(u.date)}</span>
     <button class="x" data-up="${esc(u.name)}|${esc(u.date)}">${ic('trash')}</button></div>`).join('');
@@ -519,7 +640,9 @@ $('listsBtn').onclick = async () => {
   const seen = new Set();
   S.maps = lines($('tMaps').value).map(l => { const [n, c] = l.split('|').map(s => s.trim()); const cat = CATS.find(x => x.toLowerCase() === (c || '').toLowerCase()) || (c || ''); return { name: n, cat }; })
     .filter(m => m.name && !seen.has(m.name) && seen.add(m.name));
-  S.modes = lines($('tModes').value); S.towers = lines($('tTowers').value);
+  S.modes = lines($('tModes').value);
+  S.towerInfo = {}; S.towers = [];
+  lines($('tTowers').value).forEach(l => { const [n, g, t] = l.split('|').map(x => x.trim()); if (!n || S.towers.includes(n)) return; S.towers.push(n); if (g || t) S.towerInfo[n] = { group: g || '', type: t || '' }; });
   toast('Lists saved'); await save(); renderAll();
 };
 $('upBtn').onclick = async () => {
@@ -602,7 +725,7 @@ async function saveMatch() {
   } catch (e) { alert("Couldn't save. Re-pick the folder (step 1) and try again."); }
 }
 
-function renderAll() { renderProgress(); renderLog(); renderFast(); renderLoadouts(); renderSettings(); }
+function renderAll() { renderProgress(); renderTowers(); renderLog(); renderFast(); renderLoadouts(); renderSettings(); }
 load(); renderAll(); reconnect();
 </script>
 </body>
