@@ -562,7 +562,7 @@ function showMatch() {
     <div class="dim" style="text-align:center;margin-top:8px">Image ${qi + 1} of ${queue.length} · ${esc(f.name)}</div>
     <img class="big" src="${url}">
     <datalist id="matchList">${opts}</datalist>
-    <div class="row"><input id="matchName" class="grow" list="matchList" placeholder="${kind === 'towers' ? 'Tower' : 'Map'} name, then Enter"></div>
+    <div class="row"><input id="matchName" class="grow" list="matchList" placeholder="${kind === 'towers' ? 'Tower' : 'Map'} name or first few letters, then Enter"></div>
     <div class="row">
       <button class="btn" id="mBack">Back</button>
       <button class="btn" id="mSkip">Skip</button>
@@ -576,8 +576,17 @@ function showMatch() {
   $('mBack').onclick = () => { qi = Math.max(0, qi - 1); showMatch(); };
 }
 async function saveMatch() {
-  const name = $('matchName').value.trim();
+  let name = $('matchName').value.trim();
   if (!name) return;
+  // shortcuts: "pyro" -> "Pyromancer", "crook" -> "Crook Boss", fixes capitals
+  const list = listFor(kind), low = name.toLowerCase();
+  const exact = list.find(n => n.toLowerCase() === low);
+  const starts = list.filter(n => n.toLowerCase().startsWith(low));
+  const has = list.filter(n => n.toLowerCase().includes(low));
+  if (exact) name = exact;
+  else if (starts.length === 1) name = starts[0];
+  else if (starts.length > 1) return alert('Matches more than one: ' + starts.join(', ') + '. Type a bit more.');
+  else if (has.length === 1) name = has[0];
   if (/[\\/:*?"<>|]/.test(name)) return alert("Names can't have \\ / : * ? \" < > |");
   try {
     const imgs = await dirHandle.getDirectoryHandle('images', { create: true });
